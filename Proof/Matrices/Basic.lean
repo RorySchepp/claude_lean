@@ -80,7 +80,7 @@ lemma twoLevel_mul_twoLevel (U V : Matrix (Fin 2) (Fin 2) ℂ) (hjk : j ≠ k) :
   rw [twoLevel_mul_apply U hjk]
   simp only [twoLevel_apply _ hjk, Matrix.mul_apply, Fin.sum_univ_two]
   by_cases h1 : a = j <;> by_cases h2 : a = k <;> by_cases h3 : b = j <;>
-    by_cases h4 : b = k <;> simp_all <;> grind
+    by_cases h4 : b = k <;> grind
 
 lemma twoLevel_one (hjk : j ≠ k) : twoLevel (1 : Matrix (Fin 2) (Fin 2) ℂ) j k = 1 := by
   ext a b
@@ -100,7 +100,7 @@ lemma star_twoLevel (U : Matrix (Fin 2) (Fin 2) ℂ) (hjk : j ≠ k) :
   rw [Matrix.star_apply, twoLevel_apply _ hjk, twoLevel_apply _ hjk]
   simp only [Matrix.star_apply]
   by_cases h1 : a = j <;> by_cases h2 : a = k <;> by_cases h3 : b = j <;>
-    by_cases h4 : b = k <;> simp_all <;> grind
+    by_cases h4 : b = k <;> grind
 
 lemma twoLevel_mem_Di (U : Matrix (Fin 2) (Fin 2) ℂ) (hU : ∀ a b, U a b ∈ Di) (a b : Fin n) :
     twoLevel U j k a b ∈ Di := by
@@ -128,7 +128,7 @@ lemma star_inv_one_add_I : star ((1 + I : ℂ)⁻¹) = (1 - I)⁻¹ := by
   rw [star_inv₀]; congr 1; simp [Complex.ext_iff]
 
 lemma inv_one_sub_I_mul_inv_one_add_I : (1 - I : ℂ)⁻¹ * (1 + I)⁻¹ = 1 / 2 := by
-  rw [← mul_inv]; congr 1; ring_nf; rw [I_sq]; ring
+  rw [← mul_inv]; ring_nf; rw [I_sq]; ring
 
 lemma star_Xmat_mul : star Xmat * Xmat = 1 := by
   ext a b; fin_cases a <;> fin_cases b <;> simp [Xmat, Matrix.mul_apply, Fin.sum_univ_two]
@@ -157,10 +157,10 @@ lemma Kmat_pow_seven : Kmat ^ 7 = I • Kmat := by
   congr 1; rw [neg_pow, show I ^ 3 = -I by rw [pow_succ, I_sq]; ring]; ring
 
 lemma Xmat_mem_Di (a b : Fin 2) : Xmat a b ∈ Di := by
-  fin_cases a <;> fin_cases b <;> simp [Xmat, Subring.zero_mem]
+  fin_cases a <;> fin_cases b <;> simp [Xmat]
 
 lemma Kmat_mem_Di (a b : Fin 2) : Kmat a b ∈ Di := by
-  fin_cases a <;> fin_cases b <;> simp [Kmat, inv_one_add_I_mem_Di, Subring.neg_mem]
+  fin_cases a <;> fin_cases b <;> simp [Kmat, inv_one_add_I_mem_Di]
 
 /-! ### Generators lie in `U_n(D[i])` -/
 
@@ -225,7 +225,7 @@ def wordInv (l : List (Gen n)) : List (Gen n) := (l.reverse.map Gen.inv).flatten
 lemma eval_wordInv_mul (l : List (Gen n)) :
     eval (FreeMonoid.ofList (wordInv l)) * eval (FreeMonoid.ofList l) = 1 := by
   induction l with
-  | nil => simp [wordInv, eval_ofList]
+  | nil => simp [wordInv]
   | cons g t ih =>
     have h1 : wordInv (g :: t) = wordInv t ++ g.inv := by simp [wordInv]
     have h2 : eval (FreeMonoid.ofList (g :: t)) = g.mat * eval (FreeMonoid.ofList t) := by

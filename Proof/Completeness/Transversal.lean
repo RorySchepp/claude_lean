@@ -118,10 +118,10 @@ lemma syl_eq_some {v : Fin N → ℂ} {j l : Fin N} (hjl : j < l) (h0 : 0 < lde 
     have hm := Finset.mem_erase.1 (Finset.min'_mem _ hne')
     exact hm.1 ((hmin _ hm.2 hlt).trans hjmin.symm)
   unfold syl
-  rw [dif_pos ⟨h0, hne⟩, dif_pos hne']
+  rw [dite_eq_left ⟨h0, hne⟩, dite_eq_left hne']
   have h2 : (oddIdx v).min' hne < ((oddIdx v).erase ((oddIdx v).min' hne)).min' hne' := by
     rw [hlmin, hjmin]; exact hjl
-  rw [dif_pos h2]
+  rw [dite_eq_left h2]
   congr 1
   exact Syl.ext' hjmin hlmin (by simp only; rw [hlmin, hjmin])
 
@@ -145,7 +145,7 @@ lemma syl_isSome {v : Fin N → ℂ} (hv : IsUnitVec v) (h0 : 0 < lde v) : ∃ s
   exact absurd (Finset.min'_le _ b (Finset.mem_erase.2 ⟨hne2, hb⟩)) (not_le.2 hbl)
 
 lemma syl_eq_none {v : Fin N → ℂ} (h : lde v = 0) : syl v = none := by
-  unfold syl; rw [dif_neg]; rintro ⟨h', -⟩; omega
+  unfold syl; rw [dite_eq_right]; rintro ⟨h', -⟩; omega
 
 lemma qOf_spec {v : Fin N → ℂ} {j l : Fin N} (hj : j ∈ oddIdx v) (hl : l ∈ oddIdx v) :
     (γ ^ lde v * v j + I ^ qOf v j l * (γ ^ lde v * v l)) / 2 ∈ ZI ∧
@@ -174,17 +174,17 @@ noncomputable def baseT (v : Fin (n + 1) → ℂ) : Q (n + 1) :=
 
 /-- The transversal `T`. -/
 noncomputable def T (v : Fin (n + 1) → ℂ) : Q (n + 1) :=
-  if hv : IsUnitVec v then
-    match hs : syl v with
+  if _hv : IsUnitVec v then
+    match _hs : syl v with
     | some s => cls (FreeMonoid.ofList s.invWord) * T (s.mat *ᵥ v)
     | none => baseT v
   else 1
 termination_by μ v
-decreasing_by exact μ_syl_lt hv hs
+decreasing_by exact μ_syl_lt _hv _hs
 
 lemma T_of_syl {v : Fin (n + 1) → ℂ} (hv : IsUnitVec v) {s : Syl (n + 1)} (hs : syl v = some s) :
     T v = cls (FreeMonoid.ofList s.invWord) * T (s.mat *ᵥ v) := by
-  rw [T, dif_pos hv]
+  rw [T, dite_eq_left hv]
   split
   · rename_i s' hs'
     rw [hs] at hs'
@@ -196,7 +196,7 @@ lemma T_of_syl {v : Fin (n + 1) → ℂ} (hv : IsUnitVec v) {s : Syl (n + 1)} (h
 
 lemma T_of_lde_zero {v : Fin (n + 1) → ℂ} (hv : IsUnitVec v) (h0 : lde v = 0) :
     T v = baseT v := by
-  rw [T, dif_pos hv]
+  rw [T, dite_eq_left hv]
   split
   · rename_i s hs
     rw [syl_eq_none h0] at hs

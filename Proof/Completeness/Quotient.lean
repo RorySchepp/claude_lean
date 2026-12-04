@@ -124,9 +124,7 @@ lemma Rel.lift {w v : FreeMonoid (Gen n)} (h : Rel w v) :
     | apply Rel.r7 | apply Rel.r8 | apply Rel.r9 | apply Rel.r10 | apply Rel.r11
     | apply Rel.r11' | apply Rel.r12 | apply Rel.r12' | apply Rel.r13 | apply Rel.r14
     | apply Rel.r15 | apply Rel.r16 | apply Rel.r17) <;>
-    first
-    | exact Fin.castSucc_lt_castSucc_iff.2 ‹_›
-    | exact fun h => ‹_ ≠ _› (Fin.castSucc_injective _ h)
+    exact fun h => ‹_ ≠ _› (Fin.castSucc_injective _ h)
 
 /-- The embedding `ι : Q n →* Q (n+1)`. -/
 def ι (n : ℕ) : Q n →* Q (n + 1) :=

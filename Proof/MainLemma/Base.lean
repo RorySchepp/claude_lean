@@ -67,7 +67,7 @@ lemma I_pow_inj {a b : ℕ} (h : I ^ a = I ^ b) : a % 4 = b % 4 := by
     norm_num at h
 
 lemma Gen.X'_of_lt {a b : Fin (n + 1)} (hab : a < b) (h : a ≠ b) : Gen.X' a b h = Gen.X a b hab :=
-  dif_pos hab
+  dite_eq_left hab
 
 lemma T_baseVec (m : Fin (n + 1)) (e : ℕ) : T (baseVec m e) = qi m ^ e * xp m := by
   rw [T_of_lde_zero (isUnitVec_baseVec m e) (lde_baseVec m e)]
@@ -84,8 +84,8 @@ lemma T_baseVec (m : Fin (n + 1)) (e : ℕ) : T (baseVec m e) = qi m ^ e * xp m 
   · rw [qi_pow_mod, hmod, ← qi_pow_mod]
   · unfold xp
     by_cases h : m = Fin.last n
-    · simp only [h, dif_pos]
-    · simp only [dif_neg h]
+    · simp only [h, dite_eq_left]
+    · simp only [dite_eq_right h]
       rw [Gen.X'_of_lt (lt_of_le_of_ne (Fin.le_last m) h)]
 
 /-! ### Images under `ι` -/
@@ -136,7 +136,7 @@ lemma good_base_i (m : Fin (n + 1)) (e : ℕ) (a : Fin (n + 1)) : Good (qi a) (b
     have hmL : m ≠ Fin.last n := fun h => ham h.symm
     have hlt := lt_of_le_of_ne (Fin.le_last m) hmL
     refine ⟨qi (m.castPred hmL), ?_⟩
-    rw [hfix, T_baseVec, xp, dif_neg hmL, ← qi_eq_ι, ← mul_assoc,
+    rw [hfix, T_baseVec, xp, dite_eq_right hmL, ← qi_eq_ι, ← mul_assoc,
       ((comm_ii (Fin.last n) m).pow_right e).eq, mul_assoc, q_r10 hlt, mul_assoc]
   · refine ⟨qi (a.castPred haL), ?_⟩
     rw [hfix, T_baseVec, ← qi_eq_ι]
@@ -169,7 +169,7 @@ lemma good_base_K (m : Fin (n + 1)) (e : ℕ) (h : (0 : Fin (n + 1)) < 1) :
           · simp [hx1, h10]; field_simp [γ_ne_zero]
           · simp [hx0, hx1]
       · by_cases hx0 : x = 0
-        · simp [hx0, h10, Ne.symm h10]; field_simp [γ_ne_zero]
+        · simp [hx0, Ne.symm h10]; field_simp [γ_ne_zero]
         · by_cases hx1 : x = 1
           · simp [hx1, h10, hn0]; field_simp [γ_ne_zero]
           · simp [hx0, hx1]
@@ -247,10 +247,10 @@ lemma good_base_X (m : Fin (n + 1)) (e : ℕ) {α β : Fin (n + 1)} (h : α < β
     by_cases hβL : β = Fin.last n
     · subst hβL
       refine ⟨1, ?_⟩
-      simp only [xp, dif_neg hαL, eq_self_iff_true, ↓reduceDIte, qX_mul_self, map_one, mul_one]
+      simp only [xp, dite_eq_right hαL, ↓reduceDIte, qX_mul_self, map_one, mul_one]
     · refine ⟨qX (m.castPred hαL) (β.castPred hβL) (Fin.castPred_lt_castPred_iff.2 h), ?_⟩
       have hβL' := lt_of_le_of_ne (Fin.le_last β) hβL
-      simp only [xp, dif_neg hαL, dif_neg hβL]
+      simp only [xp, dite_eq_right hαL, dite_eq_right hβL]
       rw [← qX_eq_ι h hβL, (q_r11 h hβL' _).symm, mul_assoc]
   by_cases hmβ : m = β
   · subst hmβ
@@ -265,10 +265,10 @@ lemma good_base_X (m : Fin (n + 1)) (e : ℕ) {α β : Fin (n + 1)} (h : α < β
     by_cases hβL : m = Fin.last n
     · subst hβL
       refine ⟨1, ?_⟩
-      simp only [xp, dif_neg hαL, eq_self_iff_true, ↓reduceDIte, map_one, mul_one]
+      simp only [xp, dite_eq_right hαL, ↓reduceDIte, map_one, mul_one]
     · refine ⟨qX (α.castPred hαL) (m.castPred hβL) (Fin.castPred_lt_castPred_iff.2 h), ?_⟩
       have hβL' := lt_of_le_of_ne (Fin.le_last m) hβL
-      simp only [xp, dif_neg hαL, dif_neg hβL]
+      simp only [xp, dite_eq_right hαL, dite_eq_right hβL]
       rw [← qX_eq_ι h hβL, qX_r11_inv h hβL' (h.trans hβL'), mul_assoc]
   · have hfix : evalQ (n + 1) (qX α β h) *ᵥ baseVec m e = baseVec m e := by
       funext x; rw [evalQ_qX_apply]
@@ -289,7 +289,7 @@ lemma good_base_X (m : Fin (n + 1)) (e : ℕ) {α β : Fin (n + 1)} (h : α < β
         simp at hadj; omega
       refine ⟨qX (m.castPred (ne_last_of_lt hmα')) (α.castPred hαL)
         (Fin.castPred_lt_castPred_iff.2 hmα'), ?_⟩
-      rw [hfix, T_baseVec, xp, dif_neg hmL, ← qX_eq_ι hmα' hαL, ← mul_assoc,
+      rw [hfix, T_baseVec, xp, dite_eq_right hmL, ← qX_eq_ι hmα' hαL, ← mul_assoc,
         ((comm_iX h hmα hmβ).pow_left e).symm.eq, mul_assoc, qX_braid hmα' h, mul_assoc]
     · refine ⟨qX (α.castPred hαL) (β.castPred hβL) (Fin.castPred_lt_castPred_iff.2 h), ?_⟩
       rw [hfix, T_baseVec, ← qX_eq_ι h hβL]

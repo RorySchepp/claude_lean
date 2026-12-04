@@ -35,7 +35,7 @@ lemma Gen.X'_mat_mul_apply (a b : Fin n) (h : a ≠ b) (N : Matrix (Fin n) (Fin 
     simp only [Gen.X', hab, ↓reduceDIte]
     rw [Gen.mat, twoLevel_mul_apply _ (ne_of_lt hba)]
     simp only [Xmat, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons,
+      Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
       zero_mul, one_mul, zero_add, add_zero]
     by_cases h1 : r = a <;> by_cases h2 : r = b <;> simp_all
 
@@ -229,13 +229,13 @@ lemma level_step {M : Matrix (Fin n) (Fin n) ℂ} (hM : M ∈ U n) {S : List (Ge
     have hj := (Finset.mem_filter.1 (Finset.min'_mem _ h4)).2
     have hl := (Finset.mem_filter.1 (Finset.mem_of_mem_erase (Finset.min'_mem _ h5))).2
     have hq := row_op_arith hj hl
-    simp only [if_pos h7] at hq
+    simp only [ite_eq_left h7] at hq
     exact level_row_op hM hp hj hl h6 0 hq
   · obtain rfl := Option.some.inj h
     have hj := (Finset.mem_filter.1 (Finset.min'_mem _ h4)).2
     have hl := (Finset.mem_filter.1 (Finset.mem_of_mem_erase (Finset.min'_mem _ h5))).2
     have hq := row_op_arith hj hl
-    simp only [if_neg h7] at hq
+    simp only [ite_eq_right h7] at hq
     exact level_row_op hM hp hj hl h6 1 hq
   · exfalso
     apply h6

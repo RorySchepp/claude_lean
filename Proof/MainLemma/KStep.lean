@@ -75,13 +75,13 @@ theorem good_K01 {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnitVe
           · exact o0.1
           · exact o1.1
           · exact hwZ x
-        have hlde : lde u = k := lde_eq_of_odd hmemu (b := 0) (by rw [huk, if_pos rfl]; exact o0)
+        have hlde : lde u = k := lde_eq_of_odd hmemu (b := 0) (by rw [huk, ite_eq_left rfl]; exact o0)
         have hs' : syl u = some ⟨0, 1, h, qOf u 0 1⟩ :=
-          syl_eq_some h (by omega) (mem_oddIdx.2 (by rw [hlde, huk, if_pos rfl]; exact o0))
-            (mem_oddIdx.2 (by rw [hlde, huk, if_neg h10, if_pos rfl]; exact o1))
+          syl_eq_some h (by omega) (mem_oddIdx.2 (by rw [hlde, huk, ite_eq_left rfl]; exact o0))
+            (mem_oddIdx.2 (by rw [hlde, huk, ite_eq_right h10, ite_eq_left rfl]; exact o1))
             (fun a _ ha => hlt1 a ha)
         have hq' : qOf u 0 1 = 1 := by
-          rw [qOf_eq_one_iff, hlde, huk, huk, if_pos rfl, if_neg h10, if_pos rfl]; exact nc
+          rw [qOf_eq_one_iff, hlde, huk, huk, ite_eq_left rfl, ite_eq_right h10, ite_eq_left rfl]; exact nc
         refine good_square hv hu hs hs' ?_
           (good_SIX_of_lt IH (x := qi 1 ^ 3 * qX 0 1 h) (by six_mem) hSv hlt)
         rw [cls_word_eq, cls_word_eq]
@@ -102,13 +102,13 @@ theorem good_K01 {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnitVe
         · exact o0.1
         · exact o1.1
         · exact ZI.mul_mem γ_mem_ZI (hwZ x)
-      have hlde : lde u = k + 1 := lde_eq_of_odd hmemu (b := 0) (by rw [huk1, if_pos rfl]; exact o0)
+      have hlde : lde u = k + 1 := lde_eq_of_odd hmemu (b := 0) (by rw [huk1, ite_eq_left rfl]; exact o0)
       refine retro ?_
-      have := syl_eq_some (v := u) h (by omega) (mem_oddIdx.2 (by rw [hlde, huk1, if_pos rfl]; exact o0))
-        (mem_oddIdx.2 (by rw [hlde, huk1, if_neg h10, if_pos rfl]; exact o1))
+      have := syl_eq_some (v := u) h (by omega) (mem_oddIdx.2 (by rw [hlde, huk1, ite_eq_left rfl]; exact o0))
+        (mem_oddIdx.2 (by rw [hlde, huk1, ite_eq_right h10, ite_eq_left rfl]; exact o1))
         (fun a _ ha => hlt1 a ha)
       rw [this, show qOf u 0 1 = 0 by
-        rw [qOf_eq_zero_iff, hlde, huk1, huk1, if_pos rfl, if_neg h10, if_pos rfl]; exact c]
+        rw [qOf_eq_zero_iff, hlde, huk1, huk1, ite_eq_left rfl, ite_eq_right h10, ite_eq_left rfl]; exact c]
   by_cases hj1 : j = 1
   · -- `j = 1`: retrograde
     subst hj1
@@ -120,13 +120,13 @@ theorem good_K01 {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnitVe
       · exact o0.1
       · exact o1.1
       · exact ZI.mul_mem γ_mem_ZI (hwZ x)
-    have hlde : lde u = k + 1 := lde_eq_of_odd hmemu (b := 0) (by rw [huk1, if_pos rfl]; exact o0)
+    have hlde : lde u = k + 1 := lde_eq_of_odd hmemu (b := 0) (by rw [huk1, ite_eq_left rfl]; exact o0)
     refine retro ?_
-    have := syl_eq_some (v := u) h (by omega) (mem_oddIdx.2 (by rw [hlde, huk1, if_pos rfl]; exact o0))
-      (mem_oddIdx.2 (by rw [hlde, huk1, if_neg h10, if_pos rfl]; exact o1))
+    have := syl_eq_some (v := u) h (by omega) (mem_oddIdx.2 (by rw [hlde, huk1, ite_eq_left rfl]; exact o0))
+      (mem_oddIdx.2 (by rw [hlde, huk1, ite_eq_right h10, ite_eq_left rfl]; exact o1))
       (fun a _ ha => hlt1 a ha)
     rw [this, show qOf u 0 1 = 0 by
-      rw [qOf_eq_zero_iff, hlde, huk1, huk1, if_pos rfl, if_neg h10, if_pos rfl]; exact c]
+      rw [qOf_eq_zero_iff, hlde, huk1, huk1, ite_eq_left rfl, ite_eq_right h10, ite_eq_left rfl]; exact c]
   · -- `j > 1`: entries `0, 1` are even
     have h1j : (1 : Fin (n + 1)) < j := by
       rw [Fin.lt_def, h1v]
@@ -154,15 +154,15 @@ theorem good_K01 {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnitVe
     have hl0 : l ≠ 0 := ne_of_gt ((h.trans h1j).trans hjl)
     have hl1 : l ≠ 1 := ne_of_gt (h1j.trans hjl)
     have hlde : lde u = k := lde_eq_of_odd hmemu (b := j) (by
-      rw [huk, if_neg hj0', if_neg hj1]; exact (hodd j).1 hj)
+      rw [huk, ite_eq_right hj0', ite_eq_right hj1]; exact (hodd j).1 hj)
     by_cases ho : IsOdd ((w 0 + w 1) / γ)
     · -- both new entries odd: retrograde
       refine retro ?_
-      have := syl_eq_some (v := u) h (by omega) (mem_oddIdx.2 (by rw [hlde, huk, if_pos rfl]; exact ho))
-        (mem_oddIdx.2 (by rw [hlde, huk, if_neg h10, if_pos rfl]; exact hiff.1 ho))
+      have := syl_eq_some (v := u) h (by omega) (mem_oddIdx.2 (by rw [hlde, huk, ite_eq_left rfl]; exact ho))
+        (mem_oddIdx.2 (by rw [hlde, huk, ite_eq_right h10, ite_eq_left rfl]; exact hiff.1 ho))
         (fun a _ ha => hlt1 a ha)
       rw [this, show qOf u 0 1 = 0 by
-        rw [qOf_eq_zero_iff, hlde, huk, huk, if_pos rfl, if_neg h10, if_pos rfl]; exact hc]
+        rw [qOf_eq_zero_iff, hlde, huk, huk, ite_eq_left rfl, ite_eq_right h10, ite_eq_left rfl]; exact hc]
     · -- both new entries even: disjoint
       have hoddu : ∀ x, x ∈ oddIdx u ↔ x ∈ oddIdx v := by
         intro x
@@ -176,7 +176,7 @@ theorem good_K01 {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnitVe
         syl_eq_some hjl (by omega) ((hoddu j).2 hj) ((hoddu l).2 hl)
           (fun a ha hal => hmin a ((hoddu a).1 ha) hal)
       have hq' : qOf u j l = q := by
-        rw [hq]; unfold qOf; rw [hlde, huk, huk, if_neg hj0', if_neg hj1, if_neg hl0, if_neg hl1]
+        rw [hq]; unfold qOf; rw [hlde, huk, huk, ite_eq_right hj0', ite_eq_right hj1, ite_eq_right hl0, ite_eq_right hl1]
       refine good_square hv hu hs hs' ?_ ((IH _ hSv hlt).2.1 h)
       rw [cls_word_eq, cls_word_eq]
       simp only [hq']

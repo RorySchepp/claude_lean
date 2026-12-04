@@ -44,35 +44,35 @@ theorem good_phase {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnit
       simp only [↓reduceIte]
       rcases qOf_le_one v s.j s.l with hq0 | hq1
       · have hq' : qOf u s.j s.l = 1 := by
-          rw [qOf_eq_one_iff, hw, hw, if_pos rfl, if_neg (Ne.symm hjl), cong_I_left_iff hoj hol,
+          rw [qOf_eq_one_iff, hw, hw, ite_eq_left rfl, ite_eq_right (Ne.symm hjl), cong_I_left_iff hoj hol,
             ← qOf_eq_zero_iff]
           simp [hq0]
-        rw [hq, hq0, hq', if_pos rfl, pow_one, pow_zero, mul_one, mul_assoc,
+        rw [hq, hq0, hq', ite_eq_left rfl, pow_one, pow_zero, mul_one, mul_assoc,
           (comm_ii s.l s.j).eq, ((comm_K_ii s.hjl).pow_left 7).eq]
       · have hq' : qOf u s.j s.l = 0 := by
-          rw [qOf_eq_zero_iff, hw, hw, if_pos rfl, if_neg (Ne.symm hjl), cong_I_left_iff hoj hol,
+          rw [qOf_eq_zero_iff, hw, hw, ite_eq_left rfl, ite_eq_right (Ne.symm hjl), cong_I_left_iff hoj hol,
             ← qOf_eq_one_iff]
           simp [hq1]
-        rw [hq, hq1, hq', if_neg one_ne_zero, pow_zero, mul_one, pow_one]
+        rw [hq, hq1, hq', ite_eq_right one_ne_zero, pow_zero, mul_one, pow_one]
         exact qK7_i_j s.hjl
     by_cases hal : a = s.l
     · subst hal
       simp only [haj, ↓reduceIte]
       rcases qOf_le_one v s.j s.l with hq0 | hq1
       · have hq' : qOf u s.j s.l = 1 := by
-          rw [qOf_eq_one_iff, hw, hw, if_pos rfl, if_neg hjl, cong_I_right_iff hoj hol,
+          rw [qOf_eq_one_iff, hw, hw, ite_eq_left rfl, ite_eq_right hjl, cong_I_right_iff hoj hol,
             ← qOf_eq_zero_iff]
           simp [hq0]
-        rw [hq, hq0, hq', if_pos rfl, pow_one, pow_zero, mul_one, mul_assoc, ← sq]
+        rw [hq, hq0, hq', ite_eq_left rfl, pow_one, pow_zero, mul_one, mul_assoc, ← sq]
         exact qK7_i2 s.hjl
       · have hq' : qOf u s.j s.l = 0 := by
-          rw [qOf_eq_zero_iff, hw, hw, if_pos rfl, if_neg hjl, cong_I_right_iff hoj hol,
+          rw [qOf_eq_zero_iff, hw, hw, ite_eq_left rfl, ite_eq_right hjl, cong_I_right_iff hoj hol,
             ← qOf_eq_one_iff]
           simp [hq1]
-        rw [hq, hq1, hq', if_neg one_ne_zero, pow_zero, mul_one, pow_one, one_mul]
+        rw [hq, hq1, hq', ite_eq_right one_ne_zero, pow_zero, mul_one, pow_one, one_mul]
     · simp only [haj, hal, ↓reduceIte]
       have hq' : qOf u s.j s.l = s.q := by
-        rw [hq]; unfold qOf; rw [hw, hw, if_neg (Ne.symm haj), if_neg (Ne.symm hal)]
+        rw [hq]; unfold qOf; rw [hw, hw, ite_eq_right (Ne.symm haj), ite_eq_right (Ne.symm hal)]
       rw [hq', mul_assoc, ← ((comm_ii a s.l).pow_right s.q).eq, ← mul_assoc,
         ← ((comm_iK s.hjl haj hal).pow_right 7).eq, mul_assoc]
   · -- the lower-level condition

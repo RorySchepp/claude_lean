@@ -144,30 +144,30 @@ lemma good_W {m : ℕ ×ₗ ℕ} (IH : ∀ u : Fin (n + 1) → ℂ, IsUnitVec u 
       γ / 2 * (t2 j - t2 β) else t2 x := fun x => by rw [ht3, evalQ_qK7_apply]
   have e4 : ∀ x, t4 x = if x = α then γ / 2 * (t3 α + t3 l) else if x = l then
       γ / 2 * (t3 α - t3 l) else t3 x := fun x => by rw [ht4, evalQ_qK7_apply]
-  have f1j : t1 j = γ / 2 * (u j + u α) := by rw [e1, if_pos rfl]
-  have f1α : t1 α = γ / 2 * (u j - u α) := by rw [e1, if_neg (Ne.symm d1), if_pos rfl]
-  have f1β : t1 β = u β := by rw [e1, if_neg (Ne.symm d2), if_neg (Ne.symm d4)]
-  have f1l : t1 l = u l := by rw [e1, if_neg (Ne.symm d3), if_neg (Ne.symm d5)]
-  have f2j : t2 j = t1 j := by rw [e2, if_neg d2, if_neg d3]
-  have f2α : t2 α = t1 α := by rw [e2, if_neg d4, if_neg d5]
-  have f2β : t2 β = γ / 2 * (t1 β + t1 l) := by rw [e2, if_pos rfl]
-  have f2l : t2 l = γ / 2 * (t1 β - t1 l) := by rw [e2, if_neg (Ne.symm d6), if_pos rfl]
-  have f3j : t3 j = γ / 2 * (t2 j + t2 β) := by rw [e3, if_pos rfl]
-  have f3α : t3 α = t2 α := by rw [e3, if_neg (Ne.symm d1), if_neg d4]
-  have f3β : t3 β = γ / 2 * (t2 j - t2 β) := by rw [e3, if_neg (Ne.symm d2), if_pos rfl]
-  have f3l : t3 l = t2 l := by rw [e3, if_neg (Ne.symm d3), if_neg (Ne.symm d6)]
-  have f4j : t4 j = t3 j := by rw [e4, if_neg d1, if_neg d3]
-  have f4α : t4 α = γ / 2 * (t3 α + t3 l) := by rw [e4, if_pos rfl]
-  have f4β : t4 β = t3 β := by rw [e4, if_neg (Ne.symm d4), if_neg d6]
-  have f4l : t4 l = γ / 2 * (t3 α - t3 l) := by rw [e4, if_neg (Ne.symm d5), if_pos rfl]
+  have f1j : t1 j = γ / 2 * (u j + u α) := by rw [e1, ite_eq_left rfl]
+  have f1α : t1 α = γ / 2 * (u j - u α) := by rw [e1, ite_eq_right (Ne.symm d1), ite_eq_left rfl]
+  have f1β : t1 β = u β := by rw [e1, ite_eq_right (Ne.symm d2), ite_eq_right (Ne.symm d4)]
+  have f1l : t1 l = u l := by rw [e1, ite_eq_right (Ne.symm d3), ite_eq_right (Ne.symm d5)]
+  have f2j : t2 j = t1 j := by rw [e2, ite_eq_right d2, ite_eq_right d3]
+  have f2α : t2 α = t1 α := by rw [e2, ite_eq_right d4, ite_eq_right d5]
+  have f2β : t2 β = γ / 2 * (t1 β + t1 l) := by rw [e2, ite_eq_left rfl]
+  have f2l : t2 l = γ / 2 * (t1 β - t1 l) := by rw [e2, ite_eq_right (Ne.symm d6), ite_eq_left rfl]
+  have f3j : t3 j = γ / 2 * (t2 j + t2 β) := by rw [e3, ite_eq_left rfl]
+  have f3α : t3 α = t2 α := by rw [e3, ite_eq_right (Ne.symm d1), ite_eq_right d4]
+  have f3β : t3 β = γ / 2 * (t2 j - t2 β) := by rw [e3, ite_eq_right (Ne.symm d2), ite_eq_left rfl]
+  have f3l : t3 l = t2 l := by rw [e3, ite_eq_right (Ne.symm d3), ite_eq_right (Ne.symm d6)]
+  have f4j : t4 j = t3 j := by rw [e4, ite_eq_right d1, ite_eq_right d3]
+  have f4α : t4 α = γ / 2 * (t3 α + t3 l) := by rw [e4, ite_eq_left rfl]
+  have f4β : t4 β = t3 β := by rw [e4, ite_eq_right (Ne.symm d4), ite_eq_right d6]
+  have f4l : t4 l = γ / 2 * (t3 α - t3 l) := by rw [e4, ite_eq_right (Ne.symm d5), ite_eq_left rfl]
   have out : ∀ x, ¬ (x = j ∨ x = α ∨ x = β ∨ x = l) → t4 x = u x ∧ t3 x = u x ∧ t2 x = u x := by
     intro x hx
     push Not at hx
     obtain ⟨h1, h2, h3, h4⟩ := hx
-    have g1 : t1 x = u x := by rw [e1, if_neg h1, if_neg h2]
-    have g2 : t2 x = u x := by rw [e2, if_neg h3, if_neg h4, g1]
-    have g3 : t3 x = u x := by rw [e3, if_neg h1, if_neg h3, g2]
-    exact ⟨by rw [e4, if_neg h2, if_neg h4, g3], g3, g2⟩
+    have g1 : t1 x = u x := by rw [e1, ite_eq_right h1, ite_eq_right h2]
+    have g2 : t2 x = u x := by rw [e2, ite_eq_right h3, ite_eq_right h4, g1]
+    have g3 : t3 x = u x := by rw [e3, ite_eq_right h1, ite_eq_right h3, g2]
+    exact ⟨by rw [e4, ite_eq_right h2, ite_eq_right h4, g3], g3, g2⟩
   -- the values at level `k`
   have hkey : ∀ x y : Fin (n + 1), γ ^ k * (γ / 2 * (u x + u y)) = γ / 2 * (W x + W y) ∧
       γ ^ k * (γ / 2 * (u x - u y)) = γ / 2 * (W x - W y) := fun x y => ⟨by ring, by ring⟩

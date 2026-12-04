@@ -1,6 +1,9 @@
 name = "GaussianPresentation"
 version = "0.1.0"
 defaultTargets = ["Statement", "Proof", "Main"]
+# Our files deliberately do not use the module system (we stay on v4.36.0 without
+# `module` headers); this silences Lake's suggestion to add them.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true

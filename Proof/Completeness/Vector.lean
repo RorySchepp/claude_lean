@@ -95,7 +95,7 @@ lemma μ_eq_of_equiv {v v' : Fin N → ℂ} (σ : Fin N ≃ Fin N)
     unfold lde
     congr 1
     ext k
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     exact ⟨fun h a => by simpa using (h1 k (σ.symm a)).1 (h (σ.symm a)),
       fun h a => (h1 k a).2 (h (σ a))⟩
   unfold μ
@@ -142,7 +142,7 @@ lemma Xmat_twoLevel_mulVec {j k : Fin N} (hjk : j ≠ k) (v : Fin N → ℂ) (a 
     (twoLevel Xmat j k *ᵥ v) a = v (Equiv.swap j k a) := by
   rw [twoLevel_mulVec _ hjk]
   simp only [Xmat, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons, zero_mul, one_mul, zero_add,
+    Matrix.empty_val', Matrix.cons_val_fin_one, zero_mul, one_mul, zero_add,
     add_zero]
   by_cases h1 : a = j
   · subst h1; simp
@@ -178,7 +178,7 @@ lemma rowOp_entries {v : Fin N → ℂ} {j l : Fin N} (hjl : j ≠ l) (q k : ℕ
   by_cases h1 : a = j
   · subst h1; simp only [hjl, ite_true, ite_false]; ring
   · by_cases h2 : a = l
-    · subst h2; simp only [h1, hjl, Ne.symm hjl, ite_true, ite_false]; ring
+    · subst h2; simp only [h1, hjl, ite_true, ite_false]; ring
     · simp [h1, h2, oneLevel_mulVec]
 
 lemma μ_rowOp_lt {v : Fin N → ℂ} (hv : IsUnitVec v) {j l : Fin N} (hjl : j ≠ l)

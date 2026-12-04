@@ -25,7 +25,7 @@ lemma FixesCol.mul {A B : Matrix (Fin n) (Fin n) ℂ} {q : Fin n} (hA : FixesCol
   intro a
   have hB' : ∀ c, B c q = (1 : Matrix (Fin n) (Fin n) ℂ) c q := hB
   rw [Matrix.mul_apply]
-  simp only [hB', Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+  simp only [hB', Matrix.one_apply, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   exact hA a
 
@@ -62,7 +62,7 @@ lemma pivot_eq_none_iff (M : Matrix (Fin n) (Fin n) ℂ) : pivot M = none ↔ M 
   unfold pivot
   simp only
   split_ifs with h
-  · simp only [reduceCtorEq, false_iff]
+  · simp only [false_iff]
     rintro rfl
     obtain ⟨p, hp⟩ := h
     simp at hp

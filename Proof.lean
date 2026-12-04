@@ -1,6 +1,14 @@
 -- Aggregates all proof files; kept in sync with the `Proof/` directory.
 import Proof.Completeness.Basic
 import Proof.CS3.Soundness
+import Proof.CS3.Coxeter
+import Proof.CS3.Transfer
+import Proof.CS3.U8
+import Proof.CS3.Symmetry
+import Proof.CS3.Link
+import Proof.CS3.Cert
+import Proof.CS3.Rules
+import Proof.CS3.Certs.Basic
 import Proof.CS3.Completeness
 import Proof.CS3.Presentation
 import Proof.MainLemma.Basic

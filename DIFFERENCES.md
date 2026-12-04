@@ -61,3 +61,20 @@ recorded separately in `GAPS.md`.
      (`Proof/Completeness/Basic`).
    This avoids formalizing the Cayley graph, normal words for whole matrices, and the
    uniqueness of the output of Algorithm 2.14 used in §3.2.
+4. **The Schreier step is proved for a smaller set of generators, then extended.** The
+   appendix treats the generators one case at a time. Here the step is first proved for
+   the *basic* generators: every `i_[a]`, `K_[0,1]`, and `X_[α,α+1]`
+   (`Proof/MainLemma/Lower.lean`, `B`). The other generators are then reduced to these
+   using relations 11, 12 and 12' (`good_X_of`, `good_K_of_lt`). All phases `i_[a]` are
+   handled directly (`Proof/MainLemma/Phase.lean`), not only `i_[0]`.
+5. **The Schreier step is proved by well-founded induction on the column's measure.** The
+   measure is `μ v = (k, #odd entries of γᵏ v)`, compared lexicographically; this is the
+   vector part of the level in Definition 2.15. The paper argues on normal words. The
+   case analysis is the appendix's, with the column `v` in place of the normal word
+   (`Proof/MainLemma/KStep.lean`, `XStep.lean`).
+6. **The hard case of `X_[α,α+1]` (`ℓ = α` with entry `α+1` odd) uses the paper's idea in
+   a different order.** As in the paper, the four odd entries `j < α < α+1 < ℓ'` are first
+   multiplied by phases so that each becomes `≡ 1 (mod γ³)` (Lemma 2.3). Then
+   `W = K†_[α,ℓ'] K†_[j,α+1] K†_[α+1,ℓ'] K†_[j,α]` is used, which commutes with
+   `X_[α,α+1]` by relation 17. The proof checks directly that every intermediate vector of
+   `W` lies lower; it does not follow the paper's subcases (`Proof/MainLemma/Hard.lean`).

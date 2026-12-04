@@ -6,3 +6,5 @@ import Proof.Presentation.Basic
 import Proof.Rings.Basic
 import Proof.Soundness.Basic
 import Proof.Synthesis.Basic
+import Proof.Synthesis.Level
+import Proof.Synthesis.Pivot

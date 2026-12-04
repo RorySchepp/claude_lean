@@ -4,7 +4,7 @@ import Proof.Synthesis.Pivot
 # Proof/Synthesis/Level
 
 The level of a matrix (Definition "level", §2.3) and the fact that each syllable produced
-by Algorithm 2.12 strictly decreases it (the termination part of Theorem 2.14).
+by Algorithm 2.14 strictly decreases it (the termination part of Theorem 2.16).
 -/
 
 namespace Gaussian

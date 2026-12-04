@@ -204,7 +204,7 @@ lemma div_γ_sq_mem_ZI_iff {x : ℂ} : x / γ ^ 2 ∈ ZI ↔ x / 2 ∈ ZI := by
   · intro h; rw [e1]; exact hI _ h
   · intro h; rw [e2]; exact hI _ (hI _ (hI _ h))
 
-/-- With `q` chosen as in Algorithm 2.12, both `(wⱼ ± iᵠ w_ℓ)/2` are Gaussian integers. -/
+/-- With `q` chosen as in Algorithm 2.14, both `(wⱼ ± iᵠ w_ℓ)/2` are Gaussian integers. -/
 lemma row_op_arith {wj wl : ℂ} (hj : IsOdd wj) (hl : IsOdd wl) :
     let q := if (wj - wl) / γ ^ 2 ∈ ZI then 0 else 1
     (wj + I ^ q * wl) / 2 ∈ ZI ∧ (wj - I ^ q * wl) / 2 ∈ ZI := by

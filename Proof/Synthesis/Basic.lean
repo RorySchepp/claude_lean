@@ -4,10 +4,10 @@ import Proof.Synthesis.Level
 # Proof/Synthesis
 
 §2.3 Exact synthesis: unit vectors over ℤ[i] (Lemma "lde0" and its corollary), the row
-operation, each syllable of Algorithm 2.12 decreases the level, correctness of the
-algorithm (Theorem 2.14), and the generation corollary (Corollary 2.11).
+operation, each syllable of Algorithm 2.14 decreases the level, correctness of the
+algorithm (Theorem 2.16), and the generation corollary (Corollary 2.13).
 
-Unlike the paper, the generation corollary is derived from Theorem 2.14 rather than from
+Unlike the paper, the generation corollary is derived from Theorem 2.16 rather than from
 the column lemma; the column lemma and matrix decomposition lemma are not needed separately.
 -/
 
@@ -98,7 +98,7 @@ lemma unit_ZI_vector {v : Fin n → ℂ} (hv : ∀ a, v a ∈ ZI) (hunit : ∑ a
 
 /-! ### Each syllable decreases the level -/
 
-/-- Base case of Algorithm 2.12 (step 3(a), via Corollary "base case"). -/
+/-- Base case of Algorithm 2.14 (step 3(a), via Corollary "base case"). -/
 lemma level_base {M : Matrix (Fin n) (Fin n) ℂ} (hM : M ∈ U n) {p : Fin n}
     (hp : pivot M = some p) (hk : lde (col M p) = 0) {m : Fin n} (hm : M m p ≠ 0) :
     (∀ _ : m = p, level (eval (FreeMonoid.ofList
@@ -143,7 +143,7 @@ lemma IKmat_apply :
     ring_nf; rw [I_sq]; ring
   simp [Kmat, h]
 
-/-- Row-operation case of Algorithm 2.12 (step 3(b), via Lemma "Row operation"). -/
+/-- Row-operation case of Algorithm 2.14 (step 3(b), via Lemma "Row operation"). -/
 lemma level_row_op {M : Matrix (Fin n) (Fin n) ℂ} (hM : M ∈ U n) {p : Fin n}
     (hp : pivot M = some p) {j l : Fin n}
     (hj : IsOdd (γ ^ lde (col M p) * M j p)) (hl : IsOdd (γ ^ lde (col M p) * M l p))
@@ -206,7 +206,7 @@ lemma step_eq_none {M : Matrix (Fin n) (Fin n) ℂ} (h : step M = none) : M = 1 
   · simp only [step, hp] at h
     split_ifs at h
 
-/-- Every syllable produced by Algorithm 2.12 strictly decreases the level. -/
+/-- Every syllable produced by Algorithm 2.14 strictly decreases the level. -/
 lemma level_step {M : Matrix (Fin n) (Fin n) ℂ} (hM : M ∈ U n) {S : List (Gen n)}
     (h : step M = some S) : level (eval (FreeMonoid.ofList S) * M) < level M := by
   rcases hp : pivot M with _ | p
@@ -257,7 +257,7 @@ lemma level_step {M : Matrix (Fin n) (Fin n) ℂ} (hM : M ∈ U n) {S : List (Ge
     obtain ⟨a, ha⟩ := exists_odd_of_lde_pos hv (Nat.pos_of_ne_zero h1)
     exact h4 ⟨a, Finset.mem_filter.2 ⟨Finset.mem_univ _, ha⟩⟩
 
-/-- **Theorem 2.14.** Algorithm 2.12 terminates on every `M ∈ U_n(D[i])` with an output `G⃗`
+/-- **Theorem 2.16.** Algorithm 2.14 terminates on every `M ∈ U_n(D[i])` with an output `G⃗`
 such that `⟦G⃗⟧ M = I`. Proof by well-founded induction on the level. -/
 lemma synthesize_correct (M : Matrix (Fin n) (Fin n) ℂ) (hM : M ∈ U n) :
     ∃ (fuel : ℕ) (w : List (Gen n)),

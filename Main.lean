@@ -10,10 +10,10 @@ Each main result of the paper is proved here in one line from `Proof/`, followed
 
 namespace Gaussian
 
-/-- Corollary 2.11. -/
+/-- Corollary 2.13. -/
 theorem generation : Generation := Proof.generation
 
-/-- Theorem 2.14. -/
+/-- Theorem 2.16. -/
 theorem synthesisCorrect : SynthesisCorrect := Proof.synthesisCorrect
 
 /-- Theorem 3.1, soundness. -/

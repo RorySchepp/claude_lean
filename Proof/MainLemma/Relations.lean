@@ -247,3 +247,80 @@ lemma qK7_i_j {j l : Fin N} (h : j < l) :
         rw [qK7_i2]; simp only [mul_assoc]
 
 end Gaussian
+
+namespace Gaussian
+
+variable {N : ℕ}
+
+/-- `K⁷ i_[ℓ] K = i_[ℓ]³ X K⁷ i_[ℓ]` (the paper's relation (case 2.2.1b), from relation 14). -/
+lemma qK7_i_K {j l : Fin N} (h : j < l) :
+    qK j l h ^ 7 * qi l * qK j l h = qi l ^ 3 * qX j l h * (qK j l h ^ 7 * qi l) := by
+  have h14 := q_r14 h
+  have hK : qK j l h ^ 7 * qK j l h = 1 := by rw [← pow_succ, qK_pow_eight]
+  have hi : qi l * qi l ^ 3 = 1 := by rw [← pow_succ', qi_pow_four]
+  -- from K i³ = i K i K: K⁷ i K = i³ K⁷ i³
+  have e : qK j l h ^ 7 * qi l * qK j l h = qi l ^ 3 * qK j l h ^ 7 * qi l ^ 3 := by
+    have e1 : qi l ^ 3 = qK j l h ^ 7 * qi l * qK j l h * qi l * qK j l h := by
+      calc qi l ^ 3 = qK j l h ^ 7 * (qK j l h * qi l ^ 3) := by rw [← mul_assoc, hK, one_mul]
+        _ = _ := by rw [h14]; simp only [mul_assoc]
+    -- multiply e1 on the right by K⁷ i³
+    calc qK j l h ^ 7 * qi l * qK j l h
+        = qK j l h ^ 7 * qi l * qK j l h * (qi l * qK j l h * qK j l h ^ 7 * qi l ^ 3) := by
+          rw [show qi l * qK j l h * qK j l h ^ 7 * qi l ^ 3 = 1 by
+            rw [mul_assoc (qi l), ← pow_succ', qK_pow_eight, mul_one, hi], mul_one]
+      _ = (qK j l h ^ 7 * qi l * qK j l h * qi l * qK j l h) * qK j l h ^ 7 * qi l ^ 3 := by
+          simp only [mul_assoc]
+      _ = qi l ^ 3 * qK j l h ^ 7 * qi l ^ 3 := by rw [← e1]
+  rw [e, mul_assoc, mul_assoc (qi l ^ 3)]
+  congr 1
+  rw [pow_succ (qi l) 2, ← mul_assoc, qK7_i2, mul_assoc]
+
+end Gaussian
+
+namespace Gaussian
+
+variable {N : ℕ}
+
+/-- `K⁷ X = i_[k]² K⁷` (inverse of relation 13). -/
+lemma qK7_X {j k : Fin N} (h : j < k) : qK j k h ^ 7 * qX j k h = qi k ^ 2 * qK j k h ^ 7 := by
+  have hK : qK j k h ^ 7 * qK j k h = 1 := by rw [← pow_succ, qK_pow_eight]
+  have hK' : qK j k h * qK j k h ^ 7 = 1 := by rw [← pow_succ', qK_pow_eight]
+  calc qK j k h ^ 7 * qX j k h = qK j k h ^ 7 * (qX j k h * qK j k h) * qK j k h ^ 7 := by
+        rw [mul_assoc, mul_assoc, hK', mul_one]
+    _ = qi k ^ 2 * qK j k h ^ 7 := by rw [← q_r13, ← mul_assoc, hK, one_mul]
+
+/-- `K⁷ i_[k] X = (i_[k]² i_[j] i_[k] X) K⁷ i_[k]` (the paper's relation (case 3.2.2.3)). -/
+lemma qK7_i_X {j k : Fin N} (h : j < k) :
+    qK j k h ^ 7 * qi k * qX j k h =
+      qi k ^ 2 * qi j * qi k * qX j k h * (qK j k h ^ 7 * qi k) := by
+  rw [mul_assoc, q_r10, ← mul_assoc, qK7_X, mul_assoc, qK7_i_j]
+  simp only [mul_assoc]
+
+/-- The relation behind the paper's (case 3.2.2.2.1): with `W = K†_[α,ℓ] K†_[j,β] K†_[β,ℓ] K†_[j,α]`,
+`W` commutes with `X_[α,β]` (from relation 17 and the conjugation relations 12, 12'). -/
+lemma W_comm {j α β l : Fin N} (hjα : j < α) (h : α < β) (hβl : β < l) :
+    qX α β h * (qK α l (h.trans hβl) ^ 7 * qK j β (hjα.trans h) ^ 7 * qK β l hβl ^ 7 *
+      qK j α hjα ^ 7) =
+    (qK α l (h.trans hβl) ^ 7 * qK j β (hjα.trans h) ^ 7 * qK β l hβl ^ 7 *
+      qK j α hjα ^ 7) * qX α β h := by
+  have c1 : SemiconjBy (qX α β h) (qK α l (h.trans hβl) ^ 7) (qK β l hβl ^ 7) :=
+    SemiconjBy.pow_right (conjX_K_αb h hβl) 7
+  have c2 : SemiconjBy (qX α β h) (qK j β (hjα.trans h) ^ 7) (qK j α hjα ^ 7) :=
+    SemiconjBy.pow_right (conjX_K_aβ h hjα) 7
+  have c3 : SemiconjBy (qX α β h) (qK β l hβl ^ 7) (qK α l (h.trans hβl) ^ 7) :=
+    SemiconjBy.pow_right (conjX_K_βb h hβl) 7
+  have c4 : SemiconjBy (qX α β h) (qK j α hjα ^ 7) (qK j β (hjα.trans h) ^ 7) :=
+    SemiconjBy.pow_right (conjX_K_aα h hjα) 7
+  have hc := ((c1.mul_right c2).mul_right c3).mul_right c4
+  have h17 := q_r17 hjα hβl (hjα.trans h) (h.trans hβl) (ne_of_lt h)
+  have hinv := congrArg (·⁻¹) h17
+  simp only [mul_inv_rev, qK_inv] at hinv
+  -- hinv : K_αl⁷ K_jβ⁷ K_βl⁷ K_jα⁷ = K_βl⁷ K_jα⁷ K_αl⁷ K_jβ⁷
+  have e : qK β l hβl ^ 7 * qK j α hjα ^ 7 * qK α l (h.trans hβl) ^ 7 * qK j β (hjα.trans h) ^ 7 =
+      qK α l (h.trans hβl) ^ 7 * qK j β (hjα.trans h) ^ 7 * qK β l hβl ^ 7 * qK j α hjα ^ 7 := by
+    simp only [mul_assoc]; exact hinv.symm
+  have := hc.eq
+  rw [e] at this
+  exact this
+
+end Gaussian

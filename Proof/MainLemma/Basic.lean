@@ -3,7 +3,7 @@ import Statement
 /-!
 # Proof/MainLemma
 
-Appendix: derived relations (Figure 2) and the case analysis proving the Main Lemma (Lemma 3.7).
+Appendix: derived relations (Figure 2) and the case analysis proving the Main Lemma (the Main Lemma).
 
 (Skeleton placeholder.)
 -/

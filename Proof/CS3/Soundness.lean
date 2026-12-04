@@ -25,15 +25,14 @@ def iz : GaussianInt := ⟨0, 1⟩
 /-- `1 + i` in `ℤ[i]`. -/
 def γz : GaussianInt := ⟨1, 1⟩
 
-/-- Are the bits of `x, y` other than qubit `q` equal? -/
-def othersEq : Fin 3 → Q3 → Q3 → Bool
-  | 0, x, y => x.2.1 = y.2.1 && x.2.2 = y.2.2
-  | 1, x, y => x.1 = y.1 && x.2.2 = y.2.2
-  | 2, x, y => x.1 = y.1 && x.2.1 = y.2.1
+/-- `(1+i) K` on one qubit, with entries in `ℤ[i]`. -/
+def K2 : Matrix (Fin 2) (Fin 2) GaussianInt := !![1, 1; 1, -1]
 
 /-- `(1+i) K_q`, with entries in `ℤ[i]`. -/
-def Kz (q : Fin 3) : Matrix Q3 Q3 GaussianInt := fun x y =>
-  if othersEq q x y then (if bit q x = 1 ∧ bit q y = 1 then -1 else 1) else 0
+def Kz : Fin 3 → Matrix Q3 Q3 GaussianInt
+  | 0 => K2 ⊗ₖ ((1 : Matrix (Fin 2) (Fin 2) GaussianInt) ⊗ₖ 1)
+  | 1 => 1 ⊗ₖ (K2 ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) GaussianInt))
+  | 2 => 1 ⊗ₖ ((1 : Matrix (Fin 2) (Fin 2) GaussianInt) ⊗ₖ K2)
 
 /-- The diagonal matrix with `i` where `f` holds and `1` elsewhere. -/
 def dz (f : Q3 → Bool) : Matrix Q3 Q3 GaussianInt := fun x y =>
@@ -77,12 +76,18 @@ lemma dz_map (f : Q3 → Bool) (g : Q3 → ℂ) (hg : ∀ x, g x = if f x then I
   simp only [dz, map_apply, diagonal_apply, hg]
   split_ifs <;> simp [φ_iz]
 
+lemma map_kron {l m n p : Type*} (A : Matrix l m GaussianInt) (B : Matrix n p GaussianInt) :
+    (A ⊗ₖ B).map φ = A.map φ ⊗ₖ B.map φ := by
+  ext ⟨a, b⟩ ⟨c, d⟩; simp [kroneckerMap_apply]
+
+lemma K2_map : (1 + I : ℂ)⁻¹ • K2.map φ = Gaussian.Kmat := by
+  rw [Gaussian.Kmat]; congr 1
+  ext i j; fin_cases i <;> fin_cases j <;> simp [K2]
+
 lemma Kz_map (q : Fin 3) : (1 + I)⁻¹ • (Kz q).map φ = Kmat3 q := by
-  have h : (1 + I : ℂ) ≠ 0 := Gaussian.one_add_I_ne_zero
-  ext ⟨a, b, c⟩ ⟨a', b', c'⟩
-  fin_cases q <;> fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases a' <;> fin_cases b' <;>
-    fin_cases c' <;>
-    simp [Kz, othersEq, bit, Kmat3, Gaussian.Kmat, kroneckerMap_apply]
+  fin_cases q <;>
+    simp only [Kz, Kmat3, map_kron, Matrix.map_one _ (map_zero φ) (map_one φ), ← K2_map,
+      smul_kronecker, kronecker_smul]
 
 lemma Gen.mat_eq (g : Gen) : g.mat = ((1 + I)⁻¹) ^ g.nK • g.matZ.map φ := by
   cases g with
@@ -150,8 +155,8 @@ lemma actZ_eq (g : Gen) (v : Q3 → GaussianInt) : actZ g v = g.matZ *ᵥ v := b
   cases g with
   | K q =>
     fin_cases q <;> fin_cases a <;> fin_cases b <;> fin_cases c <;>
-      simp [actZ, Gen.matZ, Kz, othersEq, bit, flipQ, mulVec, dotProduct, Fintype.sum_prod_type,
-        Fin.sum_univ_two] <;> ring
+      simp [actZ, Gen.matZ, Kz, K2, kroneckerMap_apply, bit, flipQ, mulVec, dotProduct,
+        Fintype.sum_prod_type, Fin.sum_univ_two] <;> ring
   | _ =>
     simp [actZ, Gen.matZ, dz, mulVec, dotProduct, ite_mul]
 
@@ -173,11 +178,9 @@ def basisZ (y : Q3) : Q3 → GaussianInt := fun x => if x = y then 1 else 0
 lemma mulVec_basisZ (M : Matrix Q3 Q3 GaussianInt) (x y : Q3) : (M *ᵥ basisZ y) x = M x y := by
   simp [mulVec, dotProduct, basisZ]
 
-/-- The column-by-column criterion, which the kernel evaluates quickly. -/
+/-- The column-by-column criterion. -/
 def CheckV (w v : FreeMonoid Gen) : Prop :=
   ∀ y x : Q3, γz ^ cnt v * applyW w (basisZ y) x = γz ^ cnt w * applyW v (basisZ y) x
-
-instance (w v : FreeMonoid Gen) : Decidable (CheckV w v) := by unfold CheckV; infer_instance
 
 lemma check_of_checkV {w v : FreeMonoid Gen} (h : CheckV w v) : Check w v := by
   unfold Check
@@ -185,6 +188,56 @@ lemma check_of_checkV {w v : FreeMonoid Gen} (h : CheckV w v) : Check w v := by
   have := h y x
   rw [applyW_eq, applyW_eq, mulVec_basisZ, mulVec_basisZ] at this
   simpa [Matrix.smul_apply] using this
+
+/-! The kernel evaluates `CheckV` fastest with vectors stored as eight explicit entries, so
+that each entry is computed once per generator. -/
+
+/-- A vector in `ℤ[i]^8`, with one field per basis state. -/
+structure V8 where
+  (e0 e1 e2 e3 e4 e5 e6 e7 : GaussianInt)
+deriving DecidableEq
+
+/-- The entries of a `V8`. -/
+def V8.get (v : V8) : Q3 → GaussianInt
+  | (0, 0, 0) => v.e0 | (0, 0, 1) => v.e1 | (0, 1, 0) => v.e2 | (0, 1, 1) => v.e3
+  | (1, 0, 0) => v.e4 | (1, 0, 1) => v.e5 | (1, 1, 0) => v.e6 | (1, 1, 1) => v.e7
+
+/-- Tabulate a vector. -/
+def V8.ofFun (f : Q3 → GaussianInt) : V8 :=
+  ⟨f (0, 0, 0), f (0, 0, 1), f (0, 1, 0), f (0, 1, 1), f (1, 0, 0), f (1, 0, 1), f (1, 1, 0),
+    f (1, 1, 1)⟩
+
+lemma V8.get_ofFun (f : Q3 → GaussianInt) : (V8.ofFun f).get = f := by
+  funext ⟨a, b, c⟩
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> rfl
+
+/-- Apply a list of generators to a tabulated vector. -/
+def applyV (l : List Gen) (v : V8) : V8 := l.foldr (fun g u => V8.ofFun (actZ g u.get)) v
+
+lemma applyV_get (l : List Gen) (v : V8) : (applyV l v).get = l.foldr actZ v.get := by
+  induction l with
+  | nil => rfl
+  | cons g l ih => simp only [applyV, List.foldr_cons, V8.get_ofFun] at ih ⊢; rw [ih]
+
+/-- The eight basis states. -/
+def allQ3 : List Q3 :=
+  [(0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1), (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1)]
+
+lemma mem_allQ3 (y : Q3) : y ∈ allQ3 := by
+  rcases y with ⟨a, b, c⟩
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
+
+/-- The criterion as a boolean, evaluated by the kernel. -/
+def checkB (w v : FreeMonoid Gen) : Bool :=
+  allQ3.all fun y =>
+    V8.ofFun (fun x => γz ^ cnt v * (applyV w.toList (V8.ofFun (basisZ y))).get x) ==
+      V8.ofFun (fun x => γz ^ cnt w * (applyV v.toList (V8.ofFun (basisZ y))).get x)
+
+lemma checkV_of_checkB {w v : FreeMonoid Gen} (h : checkB w v = true) : CheckV w v := by
+  intro y x
+  have h1 := congrArg (fun u => V8.get u x)
+    (beq_iff_eq.1 (List.all_eq_true.1 h y (mem_allQ3 y)))
+  simpa only [V8.get_ofFun, applyV_get, applyW] using h1
 
 /-! ### Every relation passes the check -/
 
@@ -197,101 +250,101 @@ local notation "S_" q => FreeMonoid.of (Gen.S q)
 local notation "CS₀₁" => FreeMonoid.of Gen.CS01
 local notation "CS₁₂" => FreeMonoid.of Gen.CS12
 
-lemma check_c1 : CheckV (ι ^ 4) ε := by decide +kernel
+lemma check_c1 : checkB (ι ^ 4) ε = true := by decide +kernel
 
-lemma check_c2 : ∀ q : Fin 3, CheckV ((K_ q) * (K_ q)) (ι ^ 3) := by decide +kernel
+lemma check_c2 : ∀ q : Fin 3, checkB ((K_ q) * (K_ q)) (ι ^ 3) = true := by decide +kernel
 
-lemma check_c3 : ∀ q : Fin 3, CheckV ((S_ q) ^ 4) ε := by decide +kernel
+lemma check_c3 : ∀ q : Fin 3, checkB ((S_ q) ^ 4) ε = true := by decide +kernel
 
-lemma check_c4 : ∀ q : Fin 3, CheckV ((S_ q) * (K_ q) * (S_ q) * (K_ q) * (S_ q) * (K_ q))
-    (ι ^ 3) := by
+lemma check_c4 : ∀ q : Fin 3, checkB ((S_ q) * (K_ q) * (S_ q) * (K_ q) * (S_ q) * (K_ q))
+    (ι ^ 3) = true := by
   decide +kernel
 
-lemma check_c5_01 : CheckV (CS₀₁ ^ 4) ε := by decide +kernel
+lemma check_c5_01 : checkB (CS₀₁ ^ 4) ε = true := by decide +kernel
 
-lemma check_c5_12 : CheckV (CS₁₂ ^ 4) ε := by decide +kernel
+lemma check_c5_12 : checkB (CS₁₂ ^ 4) ε = true := by decide +kernel
 
-lemma check_c6_01 : CheckV (CS₀₁ * (S_ 0)) ((S_ 0) * CS₀₁) := by decide +kernel
+lemma check_c6_01 : checkB (CS₀₁ * (S_ 0)) ((S_ 0) * CS₀₁) = true := by decide +kernel
 
-lemma check_c6_12 : CheckV (CS₁₂ * (S_ 1)) ((S_ 1) * CS₁₂) := by decide +kernel
+lemma check_c6_12 : checkB (CS₁₂ * (S_ 1)) ((S_ 1) * CS₁₂) = true := by decide +kernel
 
-lemma check_c7_01 : CheckV (CS₀₁ * (S_ 1)) ((S_ 1) * CS₀₁) := by decide +kernel
+lemma check_c7_01 : checkB (CS₀₁ * (S_ 1)) ((S_ 1) * CS₀₁) = true := by decide +kernel
 
-lemma check_c7_12 : CheckV (CS₁₂ * (S_ 2)) ((S_ 2) * CS₁₂) := by decide +kernel
+lemma check_c7_12 : checkB (CS₁₂ * (S_ 2)) ((S_ 2) * CS₁₂) = true := by decide +kernel
 
-lemma check_c8_01 : CheckV (Xw 0 * CS₀₁) (CS₀₁ * CS₀₁ * CS₀₁ * Xw 0 * (S_ 1)) := by decide +kernel
+lemma check_c8_01 : checkB (Xw 0 * CS₀₁) (CS₀₁ * CS₀₁ * CS₀₁ * Xw 0 * (S_ 1)) = true := by decide +kernel
 
-lemma check_c8_12 : CheckV (Xw 1 * CS₁₂) (CS₁₂ * CS₁₂ * CS₁₂ * Xw 1 * (S_ 2)) := by decide +kernel
+lemma check_c8_12 : checkB (Xw 1 * CS₁₂) (CS₁₂ * CS₁₂ * CS₁₂ * Xw 1 * (S_ 2)) = true := by decide +kernel
 
-lemma check_c9_01 : CheckV (Xw 1 * CS₀₁) (CS₀₁ * CS₀₁ * CS₀₁ * Xw 1 * (S_ 0)) := by decide +kernel
+lemma check_c9_01 : checkB (Xw 1 * CS₀₁) (CS₀₁ * CS₀₁ * CS₀₁ * Xw 1 * (S_ 0)) = true := by decide +kernel
 
-lemma check_c9_12 : CheckV (Xw 2 * CS₁₂) (CS₁₂ * CS₁₂ * CS₁₂ * Xw 2 * (S_ 1)) := by decide +kernel
+lemma check_c9_12 : checkB (Xw 2 * CS₁₂) (CS₁₂ * CS₁₂ * CS₁₂ * Xw 2 * (S_ 1)) = true := by decide +kernel
 
-lemma check_c10_01 : CheckV (CS₀₁ * (K_ 0) * CS₀₁ * (K_ 0) * (S_ 0))
-    ((S_ 0) * (K_ 0) * CS₀₁ * (K_ 0) * CS₀₁) := by
+lemma check_c10_01 : checkB (CS₀₁ * (K_ 0) * CS₀₁ * (K_ 0) * (S_ 0))
+    ((S_ 0) * (K_ 0) * CS₀₁ * (K_ 0) * CS₀₁) = true := by
   decide +kernel
 
-lemma check_c10_12 : CheckV (CS₁₂ * (K_ 1) * CS₁₂ * (K_ 1) * (S_ 1))
-    ((S_ 1) * (K_ 1) * CS₁₂ * (K_ 1) * CS₁₂) := by
+lemma check_c10_12 : checkB (CS₁₂ * (K_ 1) * CS₁₂ * (K_ 1) * (S_ 1))
+    ((S_ 1) * (K_ 1) * CS₁₂ * (K_ 1) * CS₁₂) = true := by
   decide +kernel
 
-lemma check_c11_01 : CheckV (CS₀₁ * (K_ 1) * CS₀₁ * (K_ 1) * (S_ 1))
-    ((S_ 1) * (K_ 1) * CS₀₁ * (K_ 1) * CS₀₁) := by
+lemma check_c11_01 : checkB (CS₀₁ * (K_ 1) * CS₀₁ * (K_ 1) * (S_ 1))
+    ((S_ 1) * (K_ 1) * CS₀₁ * (K_ 1) * CS₀₁) = true := by
   decide +kernel
 
-lemma check_c11_12 : CheckV (CS₁₂ * (K_ 2) * CS₁₂ * (K_ 2) * (S_ 2))
-    ((S_ 2) * (K_ 2) * CS₁₂ * (K_ 2) * CS₁₂) := by
+lemma check_c11_12 : checkB (CS₁₂ * (K_ 2) * CS₁₂ * (K_ 2) * (S_ 2))
+    ((S_ 2) * (K_ 2) * CS₁₂ * (K_ 2) * CS₁₂) = true := by
   decide +kernel
 
-lemma check_c12 : CheckV (CS₁₂ * CS₀₁) (CS₀₁ * CS₁₂) := by decide +kernel
+lemma check_c12 : checkB (CS₁₂ * CS₀₁) (CS₀₁ * CS₁₂) = true := by decide +kernel
 
-lemma check_c13 : CheckV (CX10 * CX01 * CS₁₂ * CX01 * CX10)
-    (CX12 * CX21 * CS₀₁ * CX21 * CX12) := by
+lemma check_c13 : checkB (CX10 * CX01 * CS₁₂ * CX01 * CX10)
+    (CX12 * CX21 * CS₀₁ * CX21 * CX12) = true := by
   decide +kernel
 
-lemma check_c14 : CheckV (CS₁₂ * CX01 * CS₁₂ * CS₁₂ * CS₁₂ * CX01)
-    (CS₀₁ * CX21 * CS₀₁ * CS₀₁ * CS₀₁ * CX21) := by
+lemma check_c14 : checkB (CS₁₂ * CX01 * CS₁₂ * CS₁₂ * CS₁₂ * CX01)
+    (CS₀₁ * CX21 * CS₀₁ * CS₀₁ * CS₀₁ * CX21) = true := by
   decide +kernel
 
-lemma check_c15 : CheckV (CX10 * CX01 * CS₁₂ * CS₁₂ * CX01 * CX10)
-    (CX01 * CS₁₂ * CS₁₂ * CX01 * CS₁₂ * CS₁₂) := by
+lemma check_c15 : checkB (CX10 * CX01 * CS₁₂ * CS₁₂ * CX01 * CX10)
+    (CX01 * CS₁₂ * CS₁₂ * CX01 * CS₁₂ * CS₁₂) = true := by
   decide +kernel
 
-lemma check_c16 : CheckV (CS₁₂ * (K_ 1) * CS₁₂ * (K_ 1) * CS₀₁ * (K_ 1) * CS₀₁)
-    (CS₀₁ * (K_ 1) * CS₀₁ * (K_ 1) * CS₁₂ * (K_ 1) * CS₁₂) := by
+lemma check_c16 : checkB (CS₁₂ * (K_ 1) * CS₁₂ * (K_ 1) * CS₀₁ * (K_ 1) * CS₀₁)
+    (CS₀₁ * (K_ 1) * CS₀₁ * (K_ 1) * CS₁₂ * (K_ 1) * CS₁₂) = true := by
   decide +kernel
 
-lemma check_c17 : CheckV (CS₁₂ * (K_ 1) * CS₁₂ * CS₁₂ * CS₁₂ * (K_ 1) * CS₀₁ * (K_ 1) * CS₁₂)
-    (CS₀₁ * (K_ 1) * CS₀₁ * CS₀₁ * CS₀₁ * (K_ 1) * CS₁₂ * (K_ 1) * CS₀₁) := by
+lemma check_c17 : checkB (CS₁₂ * (K_ 1) * CS₁₂ * CS₁₂ * CS₁₂ * (K_ 1) * CS₀₁ * (K_ 1) * CS₁₂)
+    (CS₀₁ * (K_ 1) * CS₀₁ * CS₀₁ * CS₀₁ * (K_ 1) * CS₁₂ * (K_ 1) * CS₀₁) = true := by
   decide +kernel
 
-lemma check_i_comm (g : Gen) : CheckV (ι * FreeMonoid.of g) (FreeMonoid.of g * ι) := by
+lemma check_i_comm (g : Gen) : checkB (ι * FreeMonoid.of g) (FreeMonoid.of g * ι) = true := by
   cases g with
   | K q => revert q; decide +kernel
   | S q => revert q; decide +kernel
   | _ => decide +kernel
 
-lemma check_SS : ∀ q r : Fin 3, q ≠ r → CheckV ((S_ r) * (S_ q))
-    ((S_ q) * (S_ r)) := by
+lemma check_SS : ∀ q r : Fin 3, q ≠ r → checkB ((S_ r) * (S_ q))
+    ((S_ q) * (S_ r)) = true := by
   decide +kernel
 
-lemma check_KK : ∀ q r : Fin 3, q ≠ r → CheckV ((K_ r) * (K_ q))
-    ((K_ q) * (K_ r)) := by
+lemma check_KK : ∀ q r : Fin 3, q ≠ r → checkB ((K_ r) * (K_ q))
+    ((K_ q) * (K_ r)) = true := by
   decide +kernel
 
-lemma check_SK : ∀ q r : Fin 3, q ≠ r → CheckV ((S_ r) * (K_ q))
-    ((K_ q) * (S_ r)) := by
+lemma check_SK : ∀ q r : Fin 3, q ≠ r → checkB ((S_ r) * (K_ q))
+    ((K_ q) * (S_ r)) = true := by
   decide +kernel
 
-lemma check_CS01_S2 : CheckV (CS₀₁ * (S_ 2)) ((S_ 2) * CS₀₁) := by decide +kernel
+lemma check_CS01_S2 : checkB (CS₀₁ * (S_ 2)) ((S_ 2) * CS₀₁) = true := by decide +kernel
 
-lemma check_CS12_S0 : CheckV (CS₁₂ * (S_ 0)) ((S_ 0) * CS₁₂) := by decide +kernel
+lemma check_CS12_S0 : checkB (CS₁₂ * (S_ 0)) ((S_ 0) * CS₁₂) = true := by decide +kernel
 
-lemma check_CS01_K2 : CheckV (CS₀₁ * (K_ 2)) ((K_ 2) * CS₀₁) := by decide +kernel
+lemma check_CS01_K2 : checkB (CS₀₁ * (K_ 2)) ((K_ 2) * CS₀₁) = true := by decide +kernel
 
-lemma check_CS12_K0 : CheckV (CS₁₂ * (K_ 0)) ((K_ 0) * CS₁₂) := by decide +kernel
+lemma check_CS12_K0 : checkB (CS₁₂ * (K_ 0)) ((K_ 0) * CS₁₂) = true := by decide +kernel
 
-lemma Rel.check {w v : FreeMonoid Gen} (h : Rel w v) : CheckV w v := by
+lemma Rel.check {w v : FreeMonoid Gen} (h : Rel w v) : checkB w v = true := by
   cases h with
   | c1 => exact check_c1
   | c2 q => exact check_c2 q
@@ -331,7 +384,7 @@ end Relations
 /-- **Theorem 3.2, soundness.** -/
 theorem soundness_rel {w v : FreeMonoid Gen} (h : RelEquiv w v) : eval w = eval v := by
   have : RelEquiv ≤ Con.ker eval :=
-    Con.conGen_le.2 fun x y hxy => (Con.ker_rel eval).2 (eval_eq_of_check (check_of_checkV hxy.check))
+    Con.conGen_le.2 fun x y hxy => (Con.ker_rel eval).2 (eval_eq_of_check (check_of_checkV (checkV_of_checkB hxy.check)))
   exact (Con.ker_rel eval).1 (this h)
 
 end CS3

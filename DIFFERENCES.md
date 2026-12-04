@@ -102,5 +102,5 @@ Statements are in `StatementCS3.lean`, proofs in `Proof/CS3/`.
 4. **Soundness is checked by kernel computation in a `ℤ[i]` model.** Each generator equals
    `(1+i)^{-#K} •` (a Gaussian-integer matrix). So a relation `w ∼ v` holds if
    `(1+i)^{#K(v)} ⟦w⟧ = (1+i)^{#K(w)} ⟦v⟧` over `ℤ[i]`. This is checked column by column,
-   by applying the words to basis vectors, with `decide +kernel` (no `native_decide`)
-   (`Proof/CS3/Soundness.lean`).
+   by applying the words to basis vectors stored as eight explicit entries, with
+   `decide +kernel` (no `native_decide`) (`Proof/CS3/Soundness.lean`).

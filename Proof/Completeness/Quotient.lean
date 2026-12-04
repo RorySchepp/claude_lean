@@ -21,83 +21,83 @@ variable {n : ℕ}
 abbrev Q (n : ℕ) := (RelEquiv n).Quotient
 
 /-- The class of a word. -/
-def q : FreeMonoid (Gen n) →* Q n := (RelEquiv n).mk'
+def cls : FreeMonoid (Gen n) →* Q n := (RelEquiv n).mk'
 
 /-- The class of a generator. -/
-def gq (g : Gen n) : Q n := q (FreeMonoid.of g)
+def gq (g : Gen n) : Q n := cls (FreeMonoid.of g)
 
-lemma q_eq_iff {w v : FreeMonoid (Gen n)} : q w = q v ↔ RelEquiv n w v := Con.eq _
+lemma cls_eq_iff {w v : FreeMonoid (Gen n)} : cls w = cls v ↔ RelEquiv n w v := Con.eq _
 
-lemma q_eq_of_rel {w v : FreeMonoid (Gen n)} (h : Rel w v) : q w = q v :=
-  q_eq_iff.2 (ConGen.Rel.of _ _ h)
+lemma cls_eq_of_rel {w v : FreeMonoid (Gen n)} (h : Rel w v) : cls w = cls v :=
+  cls_eq_iff.2 (ConGen.Rel.of _ _ h)
 
-lemma q_of (g : Gen n) : q (FreeMonoid.of g) = gq g := rfl
+lemma cls_of (g : Gen n) : cls (FreeMonoid.of g) = gq g := rfl
 
-lemma q_ofList (l : List (Gen n)) : q (FreeMonoid.ofList l) = (l.map gq).prod := by
+lemma cls_ofList (l : List (Gen n)) : cls (FreeMonoid.ofList l) = (l.map gq).prod := by
   induction l with
   | nil => simp
   | cons g t ih =>
     rw [show FreeMonoid.ofList (g :: t) = FreeMonoid.of g * FreeMonoid.ofList t from rfl,
-      map_mul, ih, q_of, List.map_cons, List.prod_cons]
+      map_mul, ih, cls_of, List.map_cons, List.prod_cons]
 
-lemma q_surjective : Function.Surjective (q : FreeMonoid (Gen n) → Q n) :=
+lemma cls_surjective : Function.Surjective (cls : FreeMonoid (Gen n) → Q n) :=
   Con.mk'_surjective
 
 /-- Evaluation is well defined on `Q n`, by soundness. -/
 noncomputable def evalQ (n : ℕ) : Q n →* Matrix (Fin n) (Fin n) ℂ :=
   (RelEquiv n).lift eval (Con.conGen_le.2 fun _ _ h => (Con.ker_rel eval).2 (Rel.eval_eq h))
 
-@[simp] lemma evalQ_q (w : FreeMonoid (Gen n)) : evalQ n (q w) = eval w := rfl
+@[simp] lemma evalQ_q (w : FreeMonoid (Gen n)) : evalQ n (cls w) = eval w := rfl
 
 @[simp] lemma evalQ_gq (g : Gen n) : evalQ n (gq g) = g.mat := by
   simp [gq, eval, FreeMonoid.lift_eval_of]
 
 /-! ### Generators are invertible in `Q n` -/
 
-lemma gq_inv_mul (g : Gen n) : q (FreeMonoid.ofList g.inv) * gq g = 1 := by
+lemma gq_inv_mul (g : Gen n) : cls (FreeMonoid.ofList g.inv) * gq g = 1 := by
   cases g with
   | i j =>
-    have h := q_eq_of_rel (Rel.r1 (n := n) j)
+    have h := cls_eq_of_rel (Rel.r1 (n := n) j)
     simp only [map_pow, map_one] at h
-    simp only [Gen.inv, q_ofList, List.map_replicate, List.prod_replicate, gq]
+    simp only [Gen.inv, cls_ofList, List.map_replicate, List.prod_replicate, gq]
     rw [← pow_succ, h]
   | X j k hjk =>
-    have h := q_eq_of_rel (Rel.r2 (n := n) j k hjk)
+    have h := cls_eq_of_rel (Rel.r2 (n := n) j k hjk)
     simp only [map_pow, map_one] at h
-    simp only [Gen.inv, q_ofList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    simp only [Gen.inv, cls_ofList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
       mul_one, gq]
     rw [← sq, h]
   | K j k hjk =>
-    have h := q_eq_of_rel (Rel.r3 (n := n) j k hjk)
+    have h := cls_eq_of_rel (Rel.r3 (n := n) j k hjk)
     simp only [map_pow, map_one] at h
-    simp only [Gen.inv, q_ofList, List.map_replicate, List.prod_replicate, gq]
+    simp only [Gen.inv, cls_ofList, List.map_replicate, List.prod_replicate, gq]
     rw [← pow_succ, h]
 
-lemma gq_mul_inv (g : Gen n) : gq g * q (FreeMonoid.ofList g.inv) = 1 := by
+lemma gq_mul_inv (g : Gen n) : gq g * cls (FreeMonoid.ofList g.inv) = 1 := by
   cases g with
   | i j =>
-    have h := q_eq_of_rel (Rel.r1 (n := n) j)
+    have h := cls_eq_of_rel (Rel.r1 (n := n) j)
     simp only [map_pow, map_one] at h
-    simp only [Gen.inv, q_ofList, List.map_replicate, List.prod_replicate, gq]
+    simp only [Gen.inv, cls_ofList, List.map_replicate, List.prod_replicate, gq]
     rw [← pow_succ', h]
   | X j k hjk =>
-    have h := q_eq_of_rel (Rel.r2 (n := n) j k hjk)
+    have h := cls_eq_of_rel (Rel.r2 (n := n) j k hjk)
     simp only [map_pow, map_one] at h
-    simp only [Gen.inv, q_ofList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    simp only [Gen.inv, cls_ofList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
       mul_one, gq]
     rw [← sq, h]
   | K j k hjk =>
-    have h := q_eq_of_rel (Rel.r3 (n := n) j k hjk)
+    have h := cls_eq_of_rel (Rel.r3 (n := n) j k hjk)
     simp only [map_pow, map_one] at h
-    simp only [Gen.inv, q_ofList, List.map_replicate, List.prod_replicate, gq]
+    simp only [Gen.inv, cls_ofList, List.map_replicate, List.prod_replicate, gq]
     rw [← pow_succ', h]
 
 lemma isUnit_gq (g : Gen n) : IsUnit (gq g) :=
   isUnit_iff_exists.2 ⟨_, gq_mul_inv g, gq_inv_mul g⟩
 
 lemma isUnit_Q (x : Q n) : IsUnit x := by
-  obtain ⟨w, rfl⟩ := q_surjective x
-  rw [← FreeMonoid.ofList_toList w, q_ofList]
+  obtain ⟨w, rfl⟩ := cls_surjective x
+  rw [← FreeMonoid.ofList_toList w, cls_ofList]
   induction w.toList with
   | nil => simp
   | cons g t ih => rw [List.map_cons, List.prod_cons]; exact (isUnit_gq g).mul ih
@@ -130,10 +130,10 @@ lemma Rel.lift {w v : FreeMonoid (Gen n)} (h : Rel w v) :
 
 /-- The embedding `ι : Q n →* Q (n+1)`. -/
 def ι (n : ℕ) : Q n →* Q (n + 1) :=
-  (RelEquiv n).lift (q.comp (FreeMonoid.map Gen.lift))
-    (Con.conGen_le.2 fun _ _ h => (Con.ker_rel _).2 (q_eq_of_rel h.lift))
+  (RelEquiv n).lift (cls.comp (FreeMonoid.map Gen.lift))
+    (Con.conGen_le.2 fun _ _ h => (Con.ker_rel _).2 (cls_eq_of_rel h.lift))
 
-@[simp] lemma ι_q (w : FreeMonoid (Gen n)) : ι n (q w) = q (FreeMonoid.map Gen.lift w) := rfl
+@[simp] lemma ι_q (w : FreeMonoid (Gen n)) : ι n (cls w) = cls (FreeMonoid.map Gen.lift w) := rfl
 
 @[simp] lemma ι_gq (g : Gen n) : ι n (gq g) = gq g.lift := by
   simp [gq, FreeMonoid.map_of]
@@ -210,7 +210,7 @@ lemma eval_map_lift (w : FreeMonoid (Gen n)) :
   exact DFunLike.congr_fun this w
 
 lemma evalQ_ι (x : Q n) : evalQ (n + 1) (ι n x) = embedMat (evalQ n x) := by
-  obtain ⟨w, rfl⟩ := q_surjective x
+  obtain ⟨w, rfl⟩ := cls_surjective x
   simp [eval_map_lift]
 
 end Gaussian

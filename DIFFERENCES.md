@@ -39,3 +39,25 @@ recorded separately in `GAPS.md`.
    Algorithm 2.14 by well-founded induction on the level of `M` (Theorem 2.16), as here.
    The level is shifted (`p + 1` instead of `p`) so that the identity has the least
    level `(0, 0, 0)` without a special case.
+3. **Completeness (Theorem 3.1, `⊆`) is proved by a Schreier-style induction on `n`, not
+   by normal forms in the Cayley graph.** The paper (§3.2–3.4) defines normal words via
+   Algorithm 2.14, shows that the relations let any generator times a normal word be
+   rewritten into a normal word (the Main Lemma, Lemma 3.7, with the appendix case
+   analysis), and concludes because normal words are unique. Here, instead:
+   - `Q n` is the monoid presented by `𝒢` and `ℛ` (`Proof/Completeness/Quotient`); it
+     is a group, and `ι : Q n → Q (n+1)` is induced by putting matrices in the upper-left
+     block.
+   - For each unit vector `v` (a column of some `M ∈ U_{n+1}(D[i])`), `T(v) ∈ Q (n+1)` is
+     a word that sends `e_L` (the last basis vector) to `v`. It is built from the syllables
+     of Algorithm 2.14 applied to the single column `v`, without the pivot
+     (`Proof/Completeness/Transversal`). It decreases the vector part `(k, m)` of the
+     level (Definition 2.15).
+   - The Schreier step (`Proof/MainLemma`) says that for each generator `g`,
+     `g · T(v) = T(g v) · ι(y)` for some `y`. This is the analogue of the Main Lemma; it
+     reuses the appendix case analysis with the column `v` in place of the normal word.
+   - So each element of `Q (n+1)` is `T(M e_L) · ι(y)`, where `M` is its matrix. If
+     `M = I`, then `T(e_L) = 1` and `ι(y)` has matrix `I`; by induction on `n`, `y = 1`.
+     Hence evaluation `Q n → U n` is injective, which is completeness
+     (`Proof/Completeness/Basic`).
+   This avoids formalizing the Cayley graph, normal words for whole matrices, and the
+   uniqueness of the output of Algorithm 2.14 used in §3.2.

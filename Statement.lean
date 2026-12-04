@@ -151,7 +151,7 @@ end Relations
 /-- `w ∼_ℛ v`: the consequences of `ℛ`, i.e. the smallest congruence containing `ℛ`. -/
 def RelEquiv (n : ℕ) : Con (FreeMonoid (Gen n)) := conGen (Rel (n := n))
 
-/-! ## §2.3 The exact synthesis algorithm (Algorithm 2.12)
+/-! ## §2.3 The exact synthesis algorithm (Algorithm 2.14)
 
 Output words use `K⁷` for `K†`, as in the paper's definition of normal words. -/
 
@@ -170,12 +170,12 @@ noncomputable def pivot (M : Matrix (Fin n) (Fin n) ℂ) : Option (Fin n) :=
   if h : S.Nonempty then some (S.max' h) else none
 
 open scoped Classical in
-/-- One step of Algorithm 2.12: the syllable `S` produced in step 3 for the current `M`,
+/-- One step of Algorithm 2.14: the syllable `S` produced in step 3 for the current `M`,
 or `none` if `M = I` (step 2). Values for non-unitary inputs are irrelevant.
 * (a) `k = 0`: the pivot column has a unique non-zero entry `vₘ`; with `iᵉ vₘ = 1`, the
-  syllable is `i_[m]ᵉ` if `m = p` and `X_[m,p] i_[m]ᵉ` otherwise (Corollary 2.6).
+  syllable is `i_[m]ᵉ` if `m = p` and `X_[m,p] i_[m]ᵉ` otherwise (Corollary 2.8).
 * (b) `k > 0`: with `j < ℓ` the first two odd entries of `γᵏ v` and `q ∈ {0, 1}` such that
-  `γᵏvⱼ ≡ iᵠ γᵏv_ℓ (mod γ²)`, the syllable is `K†_[j,ℓ] i_[ℓ]ᵠ` (Lemma 2.8). -/
+  `γᵏvⱼ ≡ iᵠ γᵏv_ℓ (mod γ²)`, the syllable is `K†_[j,ℓ] i_[ℓ]ᵠ` (Lemma 2.10). -/
 noncomputable def step (M : Matrix (Fin n) (Fin n) ℂ) : Option (List (Gen n)) :=
   match pivot M with
   | none => none
@@ -204,7 +204,7 @@ noncomputable def step (M : Matrix (Fin n) (Fin n) ℂ) : Option (List (Gen n)) 
         else some []
       else some []
 
-/-- Run Algorithm 2.12 on `M` for at most `fuel` iterations of steps 2–4. Returns the
+/-- Run Algorithm 2.14 on `M` for at most `fuel` iterations of steps 2–4. Returns the
 output `G⃗ = Sₘ ⋯ S₁` (later syllables prepended), or `none` if the fuel ran out. -/
 noncomputable def synthesize : ℕ → Matrix (Fin n) (Fin n) ℂ → Option (List (Gen n))
   | 0, _ => none
@@ -217,13 +217,13 @@ end Synthesis
 
 /-! ## Main results -/
 
-/-- **Corollary 2.11 (generation).** A complex matrix is unitary with entries in `D[i]`
+/-- **Corollary 2.13 (generation).** A complex matrix is unitary with entries in `D[i]`
 if and only if it is a product of generators. -/
 def Generation : Prop :=
   ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℂ), M ∈ U n ↔ ∃ w : FreeMonoid (Gen n), eval w = M
 
-/-- **Theorem 2.14 (correctness of exact synthesis).** On every `M ∈ U_n(D[i])`,
-Algorithm 2.12 terminates and outputs a word `G⃗` with `⟦G⃗⟧ M = I`. -/
+/-- **Theorem 2.16 (correctness of exact synthesis).** On every `M ∈ U_n(D[i])`,
+Algorithm 2.14 terminates and outputs a word `G⃗` with `⟦G⃗⟧ M = I`. -/
 def SynthesisCorrect : Prop :=
   ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℂ), M ∈ U n →
     ∃ (fuel : ℕ) (w : List (Gen n)),

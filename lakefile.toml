@@ -1,6 +1,6 @@
 name = "GaussianPresentation"
 version = "0.1.0"
-defaultTargets = ["Statement", "Proof", "Main"]
+defaultTargets = ["Statement", "StatementCS3", "Proof", "Main"]
 # Our files deliberately do not use the module system (we stay on v4.36.0 without
 # `module` headers); this silences Lake's suggestion to add them.
 allowNonModules = true
@@ -18,6 +18,10 @@ rev = "v4.36.0"
 # Readable definitions and theorem statements. Imports only Mathlib.
 [[lean_lib]]
 name = "Statement"
+
+# The 3-qubit Clifford+CS paper (arXiv:2306.08530): statements only. Imports `Statement`.
+[[lean_lib]]
+name = "StatementCS3"
 
 # All proofs, one subdirectory per part of the paper.
 [[lean_lib]]

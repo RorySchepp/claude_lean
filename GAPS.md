@@ -19,3 +19,18 @@ and relations, and no errors turned up in them.
 
 - In r17, when `k = l` the relation's two sides are the same word, so the condition `k ≠ l`
   is harmless.
+
+---
+
+# Second paper: 3-qubit Clifford+CS (arXiv:2306.08530v2)
+
+## Found so far
+
+None. Every relation of Theorem 3.2, as stated in `Theorem.agda`, was formally verified to
+hold (soundness). Figure 2 numbers its wires from the bottom. This convention is
+consistent and is not an error (see `DIFFERENCES.md`).
+
+## Open
+
+- **Completeness of Theorem 3.2 is not proved yet.** `Proof/CS3/Completeness.lean` is a
+  `sorry` placeholder, so `CS3.completeness` and `CS3.presentation` print `sorryAx`.

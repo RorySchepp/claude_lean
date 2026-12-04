@@ -1,0 +1,26 @@
+name = "GaussianPresentation"
+version = "0.1.0"
+defaultTargets = ["Statement", "Proof", "Main"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Readable definitions and theorem statements. Imports only Mathlib.
+[[lean_lib]]
+name = "Statement"
+
+# All proofs, one subdirectory per part of the paper.
+[[lean_lib]]
+name = "Proof"
+globs = ["Proof.*"]
+
+# One-line proofs of each main result, plus `#print axioms`.
+[[lean_lib]]
+name = "Main"

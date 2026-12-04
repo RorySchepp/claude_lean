@@ -1,4 +1,4 @@
-import Proof.MainLemma.KStep
+import Proof.MainLemma.Vectors
 
 /-!
 # Proof/MainLemma/Hard

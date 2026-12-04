@@ -106,14 +106,6 @@ lemma qK_eq_ι {a b : Fin (n + 1)} (h : a < b) (hb : b ≠ Fin.last n) :
       (Fin.castPred_lt_castPred_iff.2 h)) := by
   rw [ι_gq]; simp [Gen.lift]
 
-/-- Retrograde edges: if `S' x₀ = 1` for the syllable `S'` of `x₀ v`, then `x₀` satisfies
-the Schreier condition at `v`. -/
-lemma good_retro_syl {x₀ : Q (n + 1)} {v : Fin (n + 1) → ℂ}
-    (hv' : IsUnitVec (evalQ (n + 1) x₀ *ᵥ v)) {s' : Syl (n + 1)}
-    (hs' : syl (evalQ (n + 1) x₀ *ᵥ v) = some s')
-    (hrel : cls (FreeMonoid.ofList s'.word) * x₀ = 1) : Good x₀ v :=
-  good_cancel (y := cls (FreeMonoid.ofList s'.word)) (hrel ▸ good_one v) (good_normal hv' hs')
-
 /-! ### The base case -/
 
 lemma isOdd_one : IsOdd 1 := by

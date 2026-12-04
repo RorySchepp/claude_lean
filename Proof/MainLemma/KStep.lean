@@ -1,5 +1,4 @@
 import Proof.MainLemma.Phase
-import Proof.MainLemma.Base
 
 /-!
 # Proof/MainLemma/KStep

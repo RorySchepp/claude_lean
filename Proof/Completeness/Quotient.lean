@@ -117,14 +117,34 @@ def Gen.lift : Gen n → Gen (n + 1)
 
 lemma Rel.lift {w v : FreeMonoid (Gen n)} (h : Rel w v) :
     Rel (FreeMonoid.map Gen.lift w) (FreeMonoid.map Gen.lift v) := by
-  cases h <;>
-    simp only [map_mul, map_pow, map_one, FreeMonoid.map_of, Gen.lift] <;>
-    (first
-    | apply Rel.r1 | apply Rel.r2 | apply Rel.r3 | apply Rel.r4 | apply Rel.r5 | apply Rel.r6
-    | apply Rel.r7 | apply Rel.r8 | apply Rel.r9 | apply Rel.r10 | apply Rel.r11
-    | apply Rel.r11' | apply Rel.r12 | apply Rel.r12' | apply Rel.r13 | apply Rel.r14
-    | apply Rel.r15 | apply Rel.r16 | apply Rel.r17) <;>
-    exact fun h => ‹_ ≠ _› (Fin.castSucc_injective _ h)
+  have lt : ∀ {a b : Fin n}, a < b → a.castSucc < b.castSucc :=
+    fun h => Fin.castSucc_lt_castSucc_iff.2 h
+  have ne : ∀ {a b : Fin n}, a ≠ b → a.castSucc ≠ b.castSucc :=
+    fun h e => h (Fin.castSucc_injective _ e)
+  cases h <;> simp only [map_mul, map_pow, map_one, FreeMonoid.map_of, Gen.lift]
+  · exact Rel.r1 _
+  · exact Rel.r2 _ _ (lt ‹_›)
+  · exact Rel.r3 _ _ (lt ‹_›)
+  · exact Rel.r4 _ _ (ne ‹_›)
+  · exact Rel.r5 _ _ _ (lt ‹_›) (ne ‹_›) (ne ‹_›)
+  · exact Rel.r6 _ _ _ (lt ‹_›) (ne ‹_›) (ne ‹_›)
+  · rename_i h1 h2 h3 h4 h5 h6
+    exact Rel.r7 _ _ _ _ (lt h1) (lt h2) (ne h3) (ne h4) (ne h5) (ne h6)
+  · rename_i h1 h2 h3 h4 h5 h6
+    exact Rel.r8 _ _ _ _ (lt h1) (lt h2) (ne h3) (ne h4) (ne h5) (ne h6)
+  · rename_i h1 h2 h3 h4 h5 h6
+    exact Rel.r9 _ _ _ _ (lt h1) (lt h2) (ne h3) (ne h4) (ne h5) (ne h6)
+  · exact Rel.r10 _ _ (lt ‹_›)
+  · rename_i h1 h2 h3; exact Rel.r11 _ _ _ (lt h1) (lt h2) (lt h3)
+  · rename_i h1 h2 h3; exact Rel.r11' _ _ _ (lt h1) (lt h2) (lt h3)
+  · rename_i h1 h2 h3; exact Rel.r12 _ _ _ (lt h1) (lt h2) (lt h3)
+  · rename_i h1 h2 h3; exact Rel.r12' _ _ _ (lt h1) (lt h2) (lt h3)
+  · exact Rel.r13 _ _ (lt ‹_›)
+  · exact Rel.r14 _ _ (lt ‹_›)
+  · exact Rel.r15 _ _ (lt ‹_›)
+  · exact Rel.r16 _ _ (lt ‹_›)
+  · rename_i h1 h2 h3 h4 h5
+    exact Rel.r17 _ _ _ _ (lt h1) (lt h2) (lt h3) (lt h4) (ne h5)
 
 /-- The embedding `ι : Q n →* Q (n+1)`. -/
 def ι (n : ℕ) : Q n →* Q (n + 1) :=

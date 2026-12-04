@@ -1,5 +1,5 @@
 import Statement
-import Proof
+import Proof.Presentation.Basic
 
 /-!
 # Main results

@@ -1,4 +1,6 @@
 import Proof.MainLemma.XStep
+import Proof.MainLemma.KStep
+import Proof.MainLemma.Base
 
 /-!
 # Proof/MainLemma

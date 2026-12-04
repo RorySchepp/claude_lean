@@ -1,4 +1,4 @@
-import Proof.MainLemma.Lower
+import Proof.MainLemma.Good
 import Proof.MainLemma.Arith
 
 /-!

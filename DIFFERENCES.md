@@ -64,7 +64,7 @@ recorded separately in `GAPS.md`.
 4. **The Schreier step is proved for a smaller set of generators, then extended.** The
    appendix treats the generators one case at a time. Here the step is first proved for
    the *basic* generators: every `i_[a]`, `K_[0,1]`, and `X_[α,α+1]`
-   (`Proof/MainLemma/Lower.lean`, `B`). The other generators are then reduced to these
+   (`Proof/MainLemma/Good.lean`, `B`). The other generators are then reduced to these
    using relations 11, 12 and 12' (`good_X_of`, `good_K_of_lt`). All phases `i_[a]` are
    handled directly (`Proof/MainLemma/Phase.lean`), not only `i_[0]`.
 5. **The Schreier step is proved by well-founded induction on the column's measure.** The

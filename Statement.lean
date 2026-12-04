@@ -143,8 +143,7 @@ inductive Rel : FreeMonoid (Gen n) → FreeMonoid (Gen n) → Prop
   | r15 (j k : Fin n) (_ : j < k) :
       Rel (K_[j, k] * i_[j] * i_[k]) (i_[j] * i_[k] * K_[j, k])
   | r16 (j k : Fin n) (_ : j < k) : Rel (K_[j, k] ^ 2 * i_[j] * i_[k]) ε
-  | r17 (j k l m : Fin n) (_ : j < k) (_ : l < m) (_ : j < l) (_ : k < m)
-      (_ : j ≠ m) (_ : k ≠ l) :
+  | r17 (j k l m : Fin n) (_ : j < k) (_ : l < m) (_ : j < l) (_ : k < m) (_ : k ≠ l) :
       Rel (K_[j, k] * K_[l, m] * K_[j, l] * K_[k, m]) (K_[j, l] * K_[k, m] * K_[j, k] * K_[l, m])
 
 end Relations
